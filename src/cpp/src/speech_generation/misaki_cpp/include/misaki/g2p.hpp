@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #pragma once
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -86,7 +87,7 @@ private:
 std::unique_ptr<G2P> make_english_engine(const std::string& variant);
 std::unique_ptr<G2P> make_engine(const std::string& lang, const std::string& variant);
 
-void set_english_lexicon_data_root(const std::string& path);
+void set_english_lexicon_data_root(const std::filesystem::path& path);
 void clear_english_lexicon_data_root();
 
 } // namespace misaki

@@ -273,7 +273,7 @@ void configure_misaki_lexicon_data_root_from_model_dir(const std::filesystem::pa
         return;
     }
 
-    misaki::set_english_lexicon_data_root(model_lexicon_root.string());
+    misaki::set_english_lexicon_data_root(model_lexicon_root);
 }
 
 namespace {

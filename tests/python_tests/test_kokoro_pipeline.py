@@ -10,6 +10,7 @@ with a dynamically-generated tiny random model to minimize external dependencies
 
 import logging
 import os
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -346,6 +347,38 @@ class TestKokoroPipeline:
             pipe.set_generation_config(config)
 
         assert pipe.get_generation_config().speed == original_speed
+
+    def test_model_dir_with_non_ascii_path(
+        self,
+        tiny_kokoro_ov_path: Path,
+        speaker_embedding_tensor: ov.Tensor,
+        tmp_path: Path,
+    ):
+        """
+        Verify the pipeline loads from a model directory whose path has non-ASCII characters.
+
+        The Chinese characters are outside the Windows ANSI code page, so converting the path
+        to a narrow string fails there.
+        """
+        non_ascii_model_path = tmp_path / "模型_ü" / tiny_kokoro_ov_path.name
+        shutil.copytree(tiny_kokoro_ov_path, non_ascii_model_path)
+        prompt = "Hello this is a short speech generation test."
+
+        expected = ov_genai.Text2SpeechPipeline(str(tiny_kokoro_ov_path), "CPU").generate(
+            prompt, speaker_embedding_tensor, language="en-us"
+        )
+        result = ov_genai.Text2SpeechPipeline(str(non_ascii_model_path), "CPU").generate(
+            prompt, speaker_embedding_tensor, language="en-us"
+        )
+
+        expected_speech = np.array(expected.speeches[0].data, dtype=np.float32).reshape(-1)
+        speech = np.array(result.speeches[0].data, dtype=np.float32).reshape(-1)
+
+        assert result.output_sample_rate == SAMPLE_RATE
+        assert speech.size > 0
+        assert np.array_equal(speech, expected_speech), (
+            "Waveforms should be bit-exact when the same model is loaded from a non-ASCII path"
+        )
 
 
 @pytest.mark.speech_generation

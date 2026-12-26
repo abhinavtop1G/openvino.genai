@@ -286,8 +286,8 @@ void clear_english_lexicon_data_root_override() {
 
 namespace misaki {
 
-void set_english_lexicon_data_root(const std::string &path) {
-  detail::set_english_lexicon_data_root_override(std::filesystem::path(path));
+void set_english_lexicon_data_root(const std::filesystem::path &path) {
+  detail::set_english_lexicon_data_root_override(path);
 }
 
 void clear_english_lexicon_data_root() {
